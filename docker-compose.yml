@@ -1,0 +1,14 @@
+services:
+  dukaansaathi:
+    build: .
+    container_name: dukaansaathi-ai
+    ports:
+      - "3000:3000"
+    environment:
+      PORT: 3000
+      DATA_FILE: /app/data/store.json
+    volumes:
+      - dukaansaathi-data:/app/data
+    restart: unless-stopped
+volumes:
+  dukaansaathi-data:
