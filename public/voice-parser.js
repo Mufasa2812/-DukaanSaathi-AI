@@ -52,7 +52,7 @@ export function parseSaleCommand(text, products) {
   if (!Number.isFinite(quantity) || !Number.isFinite(unitPrice) || quantity <= 0 || unitPrice <= 0) {
     return { error: 'Please provide a quantity and rate greater than zero.' };
   }
-  const voiceUnit = /\\b(litre|liter|litres|liters|l)\\b|लीटर|लिटर/.test(t) ? 'L' : 'kg';
+  const voiceUnit = /\b(litre|liter|litres|liters|l)\b|लीटर|लिटर/.test(t) ? 'L' : 'kg';
   if (voiceUnit !== product.unit) {
     return { error: product.localName + ' is tracked in ' + product.unit + '. Please state quantity in ' + product.unit + '.' };
   }
