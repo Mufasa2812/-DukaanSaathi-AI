@@ -5,7 +5,7 @@ import {
  from 'node:fs/promises';
 
 import {
- dirname, extname, join }
+ dirname, extname, join, resolve, sep }
  from 'node:path';
 
 import {
@@ -53,7 +53,7 @@ id:'milk',name:'Milk',localName:'Doodh',unit:'L',stock:20,price:60,cost:48,min:6
 id:'demo-1',productId:'milk',product:'Doodh',quantity:4,unit:'L',unitPrice:60,total:240,createdAt:new Date(Date.now()-35*60000).toISOString()}
 ,
   {
-id:'demo-2',productId:'rice',product:'Chawal',quantity:2,unit:'kg',unitPrice:50,total:100,createdAt:new Date(Date.now()-70*60000).toISOString()}
+id:'demo-2',productId:'rice',product:'Chawal',quantity:2,unit:'kg',unitPrice:50,cost:38,total:100,createdAt:new Date(Date.now()-70*60000).toISOString()}
 ,
   {
 id:'demo-3',productId:'sugar',product:'Cheeni',quantity:1,unit:'kg',unitPrice:46,total:46,createdAt:new Date(Date.now()-95*60000).toISOString()}
@@ -242,9 +242,9 @@ error:'Method not allowed.'}
 
  const safe=requested.replace(/^([/\\]|\.\.(?:[/\\]|$))+/, '');
 
- const path=join(PUBLIC,safe);
+ const path=resolve(PUBLIC,safe);
 
- if(!path.startsWith(PUBLIC+'/'))return send(res,403,{
+ if(path!==PUBLIC&&!path.startsWith(PUBLIC+sep))return send(res,403,{
 error:'Forbidden.'}
 );
 
@@ -299,4 +299,3 @@ console.error('Could not start DukaanSaathi AI:',error);
 process.exit(1);
 }
 );
-
