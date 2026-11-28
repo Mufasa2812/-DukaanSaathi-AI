@@ -1,0 +1,6 @@
+{
+  "name":"dukaansaathi-ai","version":"1.0.0","private":true,
+  "description":"Voice-first sales and inventory assistant for Indian kirana stores",
+  "type":"module","scripts":{"start":"node server.mjs","dev":"node --watch server.mjs","test":"node --test"},
+  "engines":{"node":">=22"}
+}
