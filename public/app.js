@@ -28,8 +28,7 @@ return data;
 }
 
 function safe(value){
-return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;
-',"'":'&#39;'}[c]));}
+return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function time(value){return new Intl.DateTimeFormat('en-IN',{hour:'2-digit',minute:'2-digit'}).format(new Date(value));}
 function row(s){return `<div class="row"><span>🧾</span><div><b>${safe(s.product)}</b><small>${s.quantity} ${safe(s.unit)} · ${time(s.createdAt)}</small></div><strong>${money(s.total)}</strong><small>Recorded</small></div>`;}
 function render(){
