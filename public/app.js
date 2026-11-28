@@ -1,9 +1,35 @@
 const $=s=>document.querySelector(s);
-const money=n=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:2}).format(n);
-const app={products:[],sales:[],expenses:0,draft:null,listening:false};
-const names={rice:['rice','chawal','चावल','tandul','तांदूळ'],sugar:['sugar','cheeni','chini','चीनी','शक्कर','sakhar','साखर'],atta:['atta','wheat flour','आटा','पीठ','pith'],oil:['oil','cooking oil','tel','तेल'],dal:['dal','toor dal','arhar dal','दाल','अरहर दाल','तूर डाळ'],milk:['milk','doodh','दूध']};
-async function api(path,options={}){const r=await fetch(path,{...options,headers:{'Content-Type':'application/json',...(options.headers||{})}});const data=await r.json();if(!r.ok)throw new Error(data.error||'Request failed');return data;}
-function safe(value){return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+const money=n=>new Intl.NumberFormat('en-IN',{
+style:'currency',currency:'INR',maximumFractionDigits:2}
+).format(n);
+
+const app={
+products:[],sales:[],expenses:0,draft:null,listening:false}
+;
+
+const names={
+rice:['rice','chawal','चावल','tandul','तांदूळ'],sugar:['sugar','cheeni','chini','चीनी','शक्कर','sakhar','साखर'],atta:['atta','wheat flour','आटा','पीठ','pith'],oil:['oil','cooking oil','tel','तेल'],dal:['dal','toor dal','arhar dal','दाल','अरहर दाल','तूर डाळ'],milk:['milk','doodh','दूध']}
+;
+
+async function api(path,options={
+}
+){
+const r=await fetch(path,{
+...options,headers:{
+'Content-Type':'application/json',...(options.headers||{
+}
+)}
+}
+);
+const data=await r.json();
+if(!r.ok)throw new Error(data.error||'Request failed');
+return data;
+}
+
+function safe(value){
+return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;
+',"'":'&#39;'}[c]));}
 function time(value){return new Intl.DateTimeFormat('en-IN',{hour:'2-digit',minute:'2-digit'}).format(new Date(value));}
 function row(s){return `<div class="row"><span>🧾</span><div><b>${safe(s.product)}</b><small>${s.quantity} ${safe(s.unit)} · ${time(s.createdAt)}</small></div><strong>${money(s.total)}</strong><small>Recorded</small></div>`;}
 function render(){
