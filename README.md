@@ -44,7 +44,7 @@ This is a focused prototype, not a general-purpose LLM. Extraction is determinis
 ```bash
 npm test
 ```
-Uses Node's built-in test runner to check app startup, sale persistence, stock deduction and validation.
+Uses Node's built-in test runner to check app startup, sale persistence, stock deduction, validation, and English/Hindi/Marathi sale-command parsing.
 
 ## Scope and limitations
 - One demo shop with seeded data; no authentication or multi-tenant isolation.
