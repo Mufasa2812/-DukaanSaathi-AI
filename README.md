@@ -41,7 +41,7 @@ Speech input uses the browser Web Speech API where supported; availability and a
 This is a focused prototype, not a general-purpose LLM. Extraction is deterministic for supported product aliases and quantity/rate patterns. It asks for clarification when key information is missing and does not claim support for every dialect or noisy environment.
 
 ## Daily business report
-The overview includes a same-day sales summary with transaction count, revenue, cost of goods sold, estimated gross profit and product-wise sales. The demo expense figure is seeded sample data (₹850), not a live expense ledger; the displayed estimated balance subtracts that sample figure from gross profit. New sales preserve the unit cost at the time of sale for more reliable gross-profit estimates.
+The overview includes a same-day sales summary with transaction count, revenue, cost of goods sold, estimated gross profit and product-wise sales. Shop expenses can be recorded by category (rent, electricity, transport, staff, packaging or other). Only expenses entered for the current day are deducted from estimated gross profit. Older seeded demo expense values are retained separately and are not treated as real expenses. New sales preserve the unit cost at the time of sale for more reliable gross-profit estimates.
 
 ## Tests
 ```bash
