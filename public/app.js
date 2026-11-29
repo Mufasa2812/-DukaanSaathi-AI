@@ -32,15 +32,22 @@ function row(s){return `<div class="row"><span>🧾</span><div><b>${safe(s.produ
 function render(){
  const today=new Date().toDateString(),sales=app.sales.filter(s=>new Date(s.createdAt).toDateString()===today);
  const total=sales.reduce((n,s)=>n+s.total,0),low=app.products.filter(p=>p.stock<=p.min);
- const profit=sales.reduce((n,s)=>n+s.quantity*(s.unitPrice-(app.products.find(p=>p.id===s.productId)?.cost??s.unitPrice*.72)),0);
+ const profit=sales.reduce((n,s)=>n+s.quantity*(s.unitPrice-(s.unitCost??app.products.find(p=>p.id===s.productId)?.cost??s.unitPrice*.72)),0);
  $('#sales-total').textContent=money(total);$('#transactions').textContent=`Live total · ${sales.length} transactions`;
  $('#expenses').textContent=money(app.expenses);$('#profit').textContent=money(profit);
  $('#products').textContent=String(app.products.length).padStart(2,'0');$('#product-count').textContent=app.products.length;
  $('#low-stock').textContent=low.length+' need restocking';
  $('#recent').innerHTML=app.sales.slice(0,4).map(row).join('')||'<p>No sales yet.</p>';
  $('#all-sales').innerHTML=app.sales.map(row).join('')||'<p>No transactions yet.</p>';
- $('#watch').innerHTML=low.map(p=>`<div class="row"><div><b>${safe(p.localName)}</b><small>${p.stock} ${safe(p.unit)} remaining</small></div><strong>Low stock</strong></div>`).join('')||'<p>Stock levels look healthy.</p>';
+ $('#watch').innerHTML=low.map(p=>{const target=Math.max(p.min*2,p.min+5),suggested=Math.max(1,Math.ceil(target-p.stock));return `<div class="row"><div><b>${safe(p.localName)}</b><small>${p.stock} ${safe(p.unit)} left · suggest +${suggested} ${safe(p.unit)}</small></div><button class="restock" data-restock="${safe(p.id)}" data-quantity="${suggested}">Restock +${suggested}</button></div>`;}).join('')||'<p>Stock levels look healthy.</p>';
  renderInventory();
+}
+async function restock(productId,quantity){
+ try{
+  const result=await api('/api/restock',{method:'POST',body:JSON.stringify({productId,quantity})});
+  toast(result.product+' restocked. New stock: '+result.stock+' '+result.unit+'.');
+  await load();
+ }catch(error){toast(error.message);}
 }
 function renderInventory(){if(!$('#inventory-rows'))return;const q=($('#search').value||'').toLowerCase();$('#inventory-rows').innerHTML=app.products.filter(p=>(p.name+' '+p.localName).toLowerCase().includes(q)).map(p=>`<div class="row"><div><b>${safe(p.localName)}</b><small>${safe(p.name)}</small></div><strong>${p.stock} ${safe(p.unit)} · ${money(p.price)}</strong></div>`).join('');}
 function speak(text){$('#message').textContent=text;$('#status').textContent='Assistant response';if('speechSynthesis'in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=$('#language').value;u.rate=.94;speechSynthesis.speak(u);}}
@@ -84,6 +91,7 @@ $('#mic').addEventListener('click',listen);$('#process').addEventListener('click
 $('#command').addEventListener('keydown',e=>{if(e.key==='Enter')review(e.currentTarget.value);});
 document.querySelectorAll('[data-example]').forEach(b=>b.addEventListener('click',()=>review(b.dataset.example)));
 $('#save').addEventListener('click',saveSale);$('#cancel').addEventListener('click',()=>{$('#confirm').hidden=true;app.draft=null;speak('Sale cancelled.');});
+$('#watch').addEventListener('click',e=>{const b=e.target.closest('[data-restock]');if(b)restock(b.dataset.restock,Number(b.dataset.quantity));});
 $('#refresh').addEventListener('click',load);$('#search').addEventListener('input',renderInventory);
 $('#help').addEventListener('click',()=>speak('Say product, quantity and selling rate. I will read it back before saving.'));
 $('#date-label').textContent=new Intl.DateTimeFormat('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date()).toUpperCase()+' · YOUR BUSINESS AT A GLANCE';
