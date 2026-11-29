@@ -92,6 +92,22 @@ productId:'rice',quantity:99999,unitPrice:50}
 );
 assert.equal(over.status,409);
 
+ const restock=await fetch(base+'/api/restock',{
+method:'POST',headers:{'content-type':'application/json'},
+body:JSON.stringify({productId:'sugar',quantity:7})
+});
+ assert.equal(restock.status,200);
+ const restocked=await restock.json();
+ assert.equal(restocked.stock,15);
+ const stateAfterRestock=await(await fetch(base+'/api/state')).json();
+ assert.equal(stateAfterRestock.products.find(p=>p.id==='sugar').stock,15);
+
+ const invalidRestock=await fetch(base+'/api/restock',{
+method:'POST',headers:{'content-type':'application/json'},
+body:JSON.stringify({productId:'sugar',quantity:-2})
+});
+ assert.equal(invalidRestock.status,400);
+
  const invalid=await fetch(base+'/api/sales',{
 method:'POST',headers:{
 'content-type':'application/json'}
