@@ -400,3 +400,13 @@ font-size:8px}
 .report-product small{color:var(--muted);margin-left:6px}
 .report-product strong{font-size:11px}
 @media(max-width:700px){.report-grid{grid-template-columns:repeat(2,1fr)}.report-grid strong{font-size:15px}}
+
+.expense-entry{border-top:1px solid var(--line);padding-top:13px;margin-top:12px;font-size:11px}
+.expense-fields{display:grid;grid-template-columns:1fr 1fr 1.5fr auto;gap:8px;margin:10px 0}
+.expense-fields select,.expense-fields input{min-width:0;padding:10px;border:1px solid var(--line);border-radius:8px;background:#fff;font:11px 'DM Sans'}
+.expense-fields button:disabled{opacity:.6;cursor:wait}
+.expense-list{margin-top:12px}.expense-list>b{display:block;margin-bottom:6px}
+.expense-row{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #edf1f0;padding:8px 0}
+.expense-row small{display:block;color:var(--muted);font-size:9px;margin-top:3px}.expense-row strong{font-size:11px}
+@media(max-width:850px){.expense-fields{grid-template-columns:1fr 1fr}.expense-fields button{min-height:38px}}
+@media(max-width:480px){.expense-fields{grid-template-columns:1fr}}
