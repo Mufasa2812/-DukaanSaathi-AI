@@ -33,7 +33,7 @@ See .env.example. Never commit secrets.
 5. The server validates stock, records the transaction and deducts inventory.
 6. The assistant displays and, when supported, speaks the remaining stock.
 
-Seed data includes rice, sugar, wheat flour, cooking oil, toor dal and milk. API routes: GET /api/health, GET /api/state, POST /api/sales and POST /api/reset.
+Seed data includes rice, sugar, wheat flour, cooking oil, toor dal and milk. API routes: GET /api/health, GET /api/state, POST /api/sales, POST /api/restock, POST /api/expenses and POST /api/reset.
 
 ## Voice and dependencies
 Speech input uses the browser Web Speech API where supported; availability and accuracy depend on browser, device, permission, network, accent and noise. Speech synthesis is an optional read-back. If recognition is unavailable, typed entry supports the same sale flow. Core functionality needs no paid AI key or external AI model.
