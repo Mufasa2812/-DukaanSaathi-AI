@@ -34,6 +34,18 @@ function render(){
  const total=sales.reduce((n,s)=>n+s.total,0),low=app.products.filter(p=>p.stock<=p.min);
  const profit=sales.reduce((n,s)=>n+s.quantity*(s.unitPrice-(s.unitCost??app.products.find(p=>p.id===s.productId)?.cost??s.unitPrice*.72)),0);
  $('#sales-total').textContent=money(total);$('#transactions').textContent=`Live total · ${sales.length} transactions`;
+ const cogs=sales.reduce((n,s)=>n+s.quantity*(s.unitCost??app.products.find(p=>p.id===s.productId)?.cost??s.unitPrice*.72),0);
+ const expenses=app.expenses||0,net=profit-expenses;
+ $('#report-date').textContent=new Intl.DateTimeFormat('en-IN',{weekday:'long',day:'numeric',month:'short',year:'numeric'}).format(new Date());
+ $('#report-count').textContent=String(sales.length);
+ $('#report-revenue').textContent=money(total);
+ $('#report-cogs').textContent=money(cogs);
+ $('#report-gross').textContent=money(profit);
+ $('#report-expenses').textContent=money(expenses);
+ $('#report-net').textContent=money(net);
+ const byProduct=new Map();
+ sales.forEach(s=>{const item=byProduct.get(s.product)||{quantity:0,unit:s.unit,revenue:0};item.quantity+=s.quantity;item.revenue+=s.total;byProduct.set(s.product,item);});
+ $('#report-products').innerHTML=byProduct.size?[...byProduct].map(([name,item])=>`<div class="report-product"><span>${safe(name)} <small>${item.quantity} ${safe(item.unit)}</small></span><strong>${money(item.revenue)}</strong></div>`).join(''):'<small>No sales recorded today.</small>';
  $('#expenses').textContent=money(app.expenses);$('#profit').textContent=money(profit);
  $('#products').textContent=String(app.products.length).padStart(2,'0');$('#product-count').textContent=app.products.length;
  $('#low-stock').textContent=low.length+' need restocking';
