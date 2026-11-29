@@ -108,6 +108,18 @@ body:JSON.stringify({productId:'sugar',quantity:-2})
 });
  assert.equal(invalidRestock.status,400);
 
+ const expenseResponse=await fetch(base+'/api/expenses',{
+method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({amount:125,category:'Electricity',note:'Monthly bill'})
+});
+ assert.equal(expenseResponse.status,201);
+ const expenseData=await expenseResponse.json();assert.equal(expenseData.expense.amount,125);
+ const expenseState=await(await fetch(base+'/api/state')).json();
+ assert.equal(expenseState.expenses[0].category,'Electricity');assert.equal(expenseState.expenses[0].note,'Monthly bill');
+ const invalidExpense=await fetch(base+'/api/expenses',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({amount:-10,category:'Electricity'})});
+ assert.equal(invalidExpense.status,400);
+ const invalidCategory=await fetch(base+'/api/expenses',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({amount:50,category:'Lottery'})});
+ assert.equal(invalidCategory.status,400);
+
  const invalid=await fetch(base+'/api/sales',{
 method:'POST',headers:{
 'content-type':'application/json'}
