@@ -199,7 +199,7 @@ error:`Only ${product.stock} ${product.unit} of ${product.localName} is availabl
   const total=Math.round(input.quantity*input.unitPrice*100)/100;
 
   const sale={
-id:randomUUID(),productId:product.id,product:product.localName,quantity:input.quantity,unit:product.unit,unitPrice:input.unitPrice,total,createdAt:new Date().toISOString()}
+id:randomUUID(),productId:product.id,product:product.localName,quantity:input.quantity,unit:product.unit,unitPrice:input.unitPrice,unitCost:product.cost,total,createdAt:new Date().toISOString()}
 ;
 
   const next={
@@ -217,6 +217,23 @@ id:product.id,name:product.localName}
 }
 );
 
+ }
+
+ if(req.method==='POST'&&url.pathname==='/api/restock'){
+
+  const input=await readBody(req);
+  const productId=String(input.productId||'');
+  const quantity=Number(input.quantity);
+  if(!productId||!Number.isFinite(quantity)||quantity<=0||quantity>100000){
+   return send(res,400,{error:'Choose a product and enter a restock quantity greater than zero.'});
+  }
+  const product=state.products.find(item=>item.id===productId);
+  if(!product)return send(res,404,{error:'Product not found. Refresh inventory and try again.'});
+  const updatedStock=Math.round((product.stock+quantity)*100)/100;
+  const next={...state,products:state.products.map(item=>item.id===productId?{...item,stock:updatedStock}:item)};
+  await persist(next);
+  state=next;
+  return send(res,200,{ok:true,productId,product:product.localName,added:quantity,unit:product.unit,stock:updatedStock});
  }
 
  if(req.method==='POST'&&url.pathname==='/api/reset'){
