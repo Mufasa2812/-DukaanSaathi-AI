@@ -58,7 +58,7 @@ id:'demo-2',productId:'rice',product:'Chawal',quantity:2,unit:'kg',unitPrice:50,
   {
 id:'demo-3',productId:'sugar',product:'Cheeni',quantity:1,unit:'kg',unitPrice:46,total:46,createdAt:new Date(Date.now()-95*60000).toISOString()}
 
- ],expenses:850
+ ],expenses:[],legacyDemoExpenses:850
 }
 );
 
@@ -95,6 +95,12 @@ async function loadState(){
 
   if(!Array.isArray(data.products)||!Array.isArray(data.sales))throw new Error('Invalid store data');
 
+  if(!Array.isArray(data.expenses)){
+   data.legacyDemoExpenses=Number(data.expenses)||data.legacyDemoExpenses||0;
+   data.expenses=[];
+   await persist(data);
+  }
+  if(!Number.isFinite(data.legacyDemoExpenses))data.legacyDemoExpenses=0;
   return data;
 
  }
@@ -145,7 +151,7 @@ status:400}
 function snapshot(){
 
  return {
-products:state.products,sales:[...state.sales].sort((a,b)=>b.createdAt.localeCompare(a.createdAt)).slice(0,100),expenses:state.expenses}
+products:state.products,sales:[...state.sales].sort((a,b)=>b.createdAt.localeCompare(a.createdAt)).slice(0,100),expenses:state.expenses,legacyDemoExpenses:state.legacyDemoExpenses||0}
 ;
 
 }
@@ -217,6 +223,18 @@ id:product.id,name:product.localName}
 }
 );
 
+ }
+
+ if(req.method==='POST'&&url.pathname==='/api/expenses'){
+  const input=await readBody(req);
+  const amount=Number(input.amount),category=String(input.category||'').trim(),note=String(input.note||'').trim().slice(0,120);
+  const allowed=['Rent','Electricity','Transport','Staff','Packaging','Other'];
+  if(!Number.isFinite(amount)||amount<=0||amount>10000000)return send(res,400,{error:'Enter an expense amount greater than zero.'});
+  if(!allowed.includes(category))return send(res,400,{error:'Choose a valid expense category.'});
+  const expense={id:randomUUID(),amount:Math.round(amount*100)/100,category,note,createdAt:new Date().toISOString()};
+  const next={...state,expenses:[expense,...state.expenses]};
+  await persist(next);state=next;
+  return send(res,201,{ok:true,expense});
  }
 
  if(req.method==='POST'&&url.pathname==='/api/restock'){
