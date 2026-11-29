@@ -141,10 +141,11 @@
 <div><small>Sales revenue</small><strong id="report-revenue">₹0</strong></div>
 <div><small>Cost of goods sold</small><strong id="report-cogs">₹0</strong></div>
 <div><small>Gross profit</small><strong id="report-gross">₹0</strong></div>
-<div><small>Demo expenses</small><strong id="report-expenses">₹0</strong></div>
+<div><small>Today's expenses</small><strong id="report-expenses">₹0</strong></div>
 <div><small>Estimated balance</small><strong id="report-net">₹0</strong></div>
 </div>
-<p class="report-note">Expenses are seeded demo data, not live expense entries. Estimated balance = gross profit − demo expenses.</p>
+<p class="report-note">Estimated balance = gross profit − expenses recorded today. Add each shop expense below.</p>
+<div class="expense-entry"><b>Record a shop expense</b><div class="expense-fields"><select id="expense-category" aria-label="Expense category"><option>Rent</option><option>Electricity</option><option>Transport</option><option>Staff</option><option>Packaging</option><option>Other</option></select><input id="expense-amount" type="number" min="0.01" step="0.01" placeholder="Amount in ₹" aria-label="Expense amount"><input id="expense-note" maxlength="120" placeholder="Optional note" aria-label="Expense note"><button class="primary" id="add-expense">Add expense</button></div><div class="expense-list"><b>Today's expenses</b><div id="report-expense-list"><small>No expenses recorded today.</small></div></div></div>
 <div class="report-breakdown"><b>Today's product sales</b><div id="report-products"><small>No sales recorded today.</small></div></div>
 </section>
 <div class="cards">
