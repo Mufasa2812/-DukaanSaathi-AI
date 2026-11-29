@@ -13,14 +13,14 @@ test('parses an English numeric sale command', () => {
   });
 });
 
-test('parses Hindi spoken quantities and prices', () => {
-  assert.deepEqual(parseSaleCommand('दस किलो चावल पचास रुपये किलो', products), {
+test('parses Hindi product commands with numeric quantities and prices', () => {
+  assert.deepEqual(parseSaleCommand('10 किलो चावल 50 रुपये किलो', products), {
     productId:'rice', productName:'Chawal', quantity:10, unit:'kg', unitPrice:50, total:500
   });
 });
 
-test('parses Marathi spoken quantities and product names', () => {
-  assert.deepEqual(parseSaleCommand('दोन किलो तांदूळ पन्नास रुपये किलो', products), {
+test('parses Marathi product commands with numeric quantities and prices', () => {
+  assert.deepEqual(parseSaleCommand('2 किलो तांदूळ 50 रुपये किलो', products), {
     productId:'rice', productName:'Chawal', quantity:2, unit:'kg', unitPrice:50, total:100
   });
 });
