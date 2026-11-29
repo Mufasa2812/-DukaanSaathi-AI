@@ -7,7 +7,7 @@ style:'currency',currency:'INR',maximumFractionDigits:2}
 ).format(n);
 
 const app={
-products:[],sales:[],expenses:0,draft:null,listening:false}
+products:[],sales:[],expenses:[],legacyDemoExpenses:0,draft:null,listening:false}
 ;
 
 async function api(path,options={
@@ -35,18 +35,19 @@ function render(){
  const profit=sales.reduce((n,s)=>n+s.quantity*(s.unitPrice-(s.unitCost??app.products.find(p=>p.id===s.productId)?.cost??s.unitPrice*.72)),0);
  $('#sales-total').textContent=money(total);$('#transactions').textContent=`Live total · ${sales.length} transactions`;
  const cogs=sales.reduce((n,s)=>n+s.quantity*(s.unitCost??app.products.find(p=>p.id===s.productId)?.cost??s.unitPrice*.72),0);
- const expenses=app.expenses||0,net=profit-expenses;
+ const expenses=app.expenses.filter(e=>new Date(e.createdAt).toDateString()===today),expenseTotal=expenses.reduce((n,e)=>n+e.amount,0),net=profit-expenseTotal;
  $('#report-date').textContent=new Intl.DateTimeFormat('en-IN',{weekday:'long',day:'numeric',month:'short',year:'numeric'}).format(new Date());
  $('#report-count').textContent=String(sales.length);
  $('#report-revenue').textContent=money(total);
  $('#report-cogs').textContent=money(cogs);
  $('#report-gross').textContent=money(profit);
- $('#report-expenses').textContent=money(expenses);
+ $('#report-expenses').textContent=money(expenseTotal);
  $('#report-net').textContent=money(net);
+ $('#report-expense-list').innerHTML=expenses.length?expenses.map(e=>'<div class="expense-row"><span><b>'+safe(e.category)+'</b><small>'+safe(e.note||'No note')+' · '+time(e.createdAt)+'</small></span><strong>'+money(e.amount)+'</strong></div>').join(''):'<small>No expenses recorded today.</small>';
  const byProduct=new Map();
  sales.forEach(s=>{const item=byProduct.get(s.product)||{quantity:0,unit:s.unit,revenue:0};item.quantity+=s.quantity;item.revenue+=s.total;byProduct.set(s.product,item);});
  $('#report-products').innerHTML=byProduct.size?[...byProduct].map(([name,item])=>`<div class="report-product"><span>${safe(name)} <small>${item.quantity} ${safe(item.unit)}</small></span><strong>${money(item.revenue)}</strong></div>`).join(''):'<small>No sales recorded today.</small>';
- $('#expenses').textContent=money(app.expenses);$('#profit').textContent=money(profit);
+ $('#expenses').textContent=money(expenseTotal);$('#profit').textContent=money(profit);
  $('#products').textContent=String(app.products.length).padStart(2,'0');$('#product-count').textContent=app.products.length;
  $('#low-stock').textContent=low.length+' need restocking';
  $('#recent').innerHTML=app.sales.slice(0,4).map(row).join('')||'<p>No sales yet.</p>';
@@ -60,6 +61,13 @@ async function restock(productId,quantity){
   toast(result.product+' restocked. New stock: '+result.stock+' '+result.unit+'.');
   await load();
  }catch(error){toast(error.message);}
+}
+async function addExpense(){
+ const amount=Number($('#expense-amount').value),category=$('#expense-category').value,note=$('#expense-note').value.trim();
+ const button=$('#add-expense');button.disabled=true;
+ try{await api('/api/expenses',{method:'POST',body:JSON.stringify({amount,category,note})});$('#expense-amount').value='';$('#expense-note').value='';toast('Expense saved successfully.');await load();}
+ catch(error){toast(error.message);}
+ finally{button.disabled=false;}
 }
 function renderInventory(){if(!$('#inventory-rows'))return;const q=($('#search').value||'').toLowerCase();$('#inventory-rows').innerHTML=app.products.filter(p=>(p.name+' '+p.localName).toLowerCase().includes(q)).map(p=>`<div class="row"><div><b>${safe(p.localName)}</b><small>${safe(p.name)}</small></div><strong>${p.stock} ${safe(p.unit)} · ${money(p.price)}</strong></div>`).join('');}
 function speak(text){$('#message').textContent=text;$('#status').textContent='Assistant response';if('speechSynthesis'in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=$('#language').value;u.rate=.94;speechSynthesis.speak(u);}}
@@ -82,7 +90,7 @@ async function saveSale(){
  await load();speak(`Sale successfully recorded. ${result.remainingStock} ${unit} of ${name} remaining.`);
  }catch(e){speak(e.message);toast(e.message);b.disabled=false;b.textContent='✓ Yes, record sale';}
 }
-async function load(){try{const d=await api('/api/state');app.products=d.products;app.sales=d.sales;app.expenses=d.expenses;render();}catch(e){speak(e.message);}}
+async function load(){try{const d=await api('/api/state');app.products=d.products;app.sales=d.sales;app.expenses=Array.isArray(d.expenses)?d.expenses:[];app.legacyDemoExpenses=d.legacyDemoExpenses||0;render();}catch(e){speak(e.message);}}
 function toast(message){const el=$('#toast');el.textContent=message;el.style.display='block';clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.style.display='none',3200);}
 function listen(){
  const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -102,7 +110,7 @@ document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()
 $('#mic').addEventListener('click',listen);$('#process').addEventListener('click',()=>review($('#command').value));
 $('#command').addEventListener('keydown',e=>{if(e.key==='Enter')review(e.currentTarget.value);});
 document.querySelectorAll('[data-example]').forEach(b=>b.addEventListener('click',()=>review(b.dataset.example)));
-$('#save').addEventListener('click',saveSale);$('#cancel').addEventListener('click',()=>{$('#confirm').hidden=true;app.draft=null;speak('Sale cancelled.');});
+$('#save').addEventListener('click',saveSale);$('#add-expense').addEventListener('click',addExpense);$('#cancel').addEventListener('click',()=>{$('#confirm').hidden=true;app.draft=null;speak('Sale cancelled.');});
 $('#watch').addEventListener('click',e=>{const b=e.target.closest('[data-restock]');if(b)restock(b.dataset.restock,Number(b.dataset.quantity));});
 $('#refresh').addEventListener('click',load);$('#search').addEventListener('input',renderInventory);
 $('#help').addEventListener('click',()=>speak('Say product, quantity and selling rate. I will read it back before saving.'));
